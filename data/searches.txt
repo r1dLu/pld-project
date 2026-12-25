@@ -1,0 +1,5 @@
+# What to search for on YouTube, one search per line.
+# Lines that start with # are ignored.
+تقرير زحمة السير في لبنان
+تقرير غلاء الأسعار في لبنان
+تقرير أزمة الكهرباء في لبنان
