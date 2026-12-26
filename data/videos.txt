@@ -1,2 +1,19 @@
 # Paste one YouTube video link per line (about 10 videos).
 # Lines that start with # are ignored.
+https://www.youtube.com/watch?v=sdkqXeTJQA8
+https://www.youtube.com/watch?v=CmkxugJDMa4
+https://www.youtube.com/watch?v=rhbvk0edfcg
+https://www.youtube.com/watch?v=N-kXz1boaqA
+https://www.youtube.com/watch?v=BXbbUIUgnRo
+https://www.youtube.com/watch?v=rdv8BwsqVtE
+https://www.youtube.com/watch?v=0oAxekslPA4
+https://www.youtube.com/watch?v=_uUebuX3kng
+https://www.youtube.com/watch?v=HtFZP85kkRA
+https://www.youtube.com/watch?v=LGKtWbfd1qM
+https://youtu.be/-q7C5AwKxbc
+https://youtu.be/CNzryFhsQ9s
+https://youtu.be/-0T6FqhwKjc
+https://youtu.be/WcNsyb__ku8
+https://youtu.be/Isc-VlbpFmo
+https://youtu.be/5YKonPVv78Y
+https://youtu.be/m-6v-W-V1vw
