@@ -1,3 +1,8 @@
 # One clip per line: video link, start time, end time (minutes:seconds).
 # Example: https://www.youtube.com/watch?v=VIDEO_ID 0:30 2:00
 # We need 5 clips, each between 30 seconds and 5 minutes.
+https://www.youtube.com/watch?v=sdkqXeTJQA8 0:20 1:35
+https://www.youtube.com/watch?v=cTeAOLF9iq0 0:20 1:35
+https://www.youtube.com/watch?v=FySomL_qiYw 0:20 1:35
+https://www.youtube.com/watch?v=hrjdgtWVax0 0:20 1:35
+https://www.youtube.com/watch?v=GXW9OBcUS-Y 0:20 1:35
