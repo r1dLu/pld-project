@@ -1,0 +1,439 @@
+[
+  {
+    "image_id": "7PwCIQ4KtAA",
+    "processing_time_s": 0.436,
+    "objects": [
+      {
+        "label": "cake",
+        "confidence": 0.802,
+        "bbox": [
+          799,
+          307,
+          1098,
+          459
+        ],
+        "color": "brown",
+        "size": "small",
+        "position": "right"
+      },
+      {
+        "label": "person",
+        "confidence": 0.726,
+        "bbox": [
+          6,
+          5,
+          120,
+          193
+        ],
+        "color": "yellow",
+        "size": "small",
+        "position": "left"
+      },
+      {
+        "label": "cake",
+        "confidence": 0.67,
+        "bbox": [
+          328,
+          350,
+          535,
+          464
+        ],
+        "color": "brown",
+        "size": "small",
+        "position": "center"
+      }
+    ]
+  },
+  {
+    "image_id": "_uUebuX3kng",
+    "processing_time_s": 0.363,
+    "objects": [
+      {
+        "label": "person",
+        "confidence": 0.931,
+        "bbox": [
+          1,
+          3,
+          304,
+          713
+        ],
+        "color": "black",
+        "size": "medium",
+        "position": "left"
+      },
+      {
+        "label": "person",
+        "confidence": 0.858,
+        "bbox": [
+          734,
+          86,
+          1142,
+          324
+        ],
+        "color": "black",
+        "size": "medium",
+        "position": "right"
+      },
+      {
+        "label": "person",
+        "confidence": 0.735,
+        "bbox": [
+          759,
+          2,
+          1049,
+          247
+        ],
+        "color": "red",
+        "size": "medium",
+        "position": "right"
+      }
+    ]
+  },
+  {
+    "image_id": "aw8lJ-XCZC4",
+    "processing_time_s": 0.357,
+    "objects": [
+      {
+        "label": "person",
+        "confidence": 0.931,
+        "bbox": [
+          0,
+          144,
+          259,
+          712
+        ],
+        "color": "gray",
+        "size": "medium",
+        "position": "left"
+      },
+      {
+        "label": "person",
+        "confidence": 0.898,
+        "bbox": [
+          522,
+          114,
+          730,
+          376
+        ],
+        "color": "gray",
+        "size": "medium",
+        "position": "center"
+      },
+      {
+        "label": "broccoli",
+        "confidence": 0.662,
+        "bbox": [
+          559,
+          538,
+          725,
+          644
+        ],
+        "color": "green",
+        "size": "small",
+        "position": "center"
+      }
+    ]
+  },
+  {
+    "image_id": "ch_jRFQs2_k",
+    "processing_time_s": 0.438,
+    "objects": [
+      {
+        "label": "person",
+        "confidence": 0.939,
+        "bbox": [
+          165,
+          50,
+          434,
+          318
+        ],
+        "color": "blue",
+        "size": "large",
+        "position": "center"
+      },
+      {
+        "label": "person",
+        "confidence": 0.54,
+        "bbox": [
+          127,
+          88,
+          195,
+          231
+        ],
+        "color": "black",
+        "size": "medium",
+        "position": "center"
+      },
+      {
+        "label": "person",
+        "confidence": 0.261,
+        "bbox": [
+          103,
+          106,
+          148,
+          257
+        ],
+        "color": "black",
+        "size": "small",
+        "position": "left"
+      }
+    ]
+  },
+  {
+    "image_id": "D78CxxMUYuM",
+    "processing_time_s": 0.354,
+    "objects": [
+      {
+        "label": "person",
+        "confidence": 0.921,
+        "bbox": [
+          33,
+          80,
+          426,
+          324
+        ],
+        "color": "brown",
+        "size": "large",
+        "position": "center"
+      },
+      {
+        "label": "tie",
+        "confidence": 0.855,
+        "bbox": [
+          213,
+          231,
+          264,
+          324
+        ],
+        "color": "blue",
+        "size": "small",
+        "position": "center"
+      },
+      {
+        "label": "chair",
+        "confidence": 0.255,
+        "bbox": [
+          371,
+          165,
+          425,
+          305
+        ],
+        "color": "gray",
+        "size": "small",
+        "position": "right"
+      }
+    ]
+  },
+  {
+    "image_id": "fxUGZebNpaE",
+    "processing_time_s": 4.253,
+    "objects": [
+      {
+        "label": "car",
+        "confidence": 0.776,
+        "bbox": [
+          420,
+          496,
+          620,
+          663
+        ],
+        "color": "black",
+        "size": "small",
+        "position": "center"
+      },
+      {
+        "label": "bus",
+        "confidence": 0.721,
+        "bbox": [
+          367,
+          262,
+          566,
+          512
+        ],
+        "color": "gray",
+        "size": "medium",
+        "position": "center"
+      },
+      {
+        "label": "car",
+        "confidence": 0.589,
+        "bbox": [
+          207,
+          458,
+          392,
+          657
+        ],
+        "color": "black",
+        "size": "small",
+        "position": "left"
+      }
+    ]
+  },
+  {
+    "image_id": "GXW9OBcUS-Y",
+    "processing_time_s": 0.366,
+    "objects": [
+      {
+        "label": "car",
+        "confidence": 0.911,
+        "bbox": [
+          742,
+          316,
+          1017,
+          480
+        ],
+        "color": "gray",
+        "size": "small",
+        "position": "right"
+      },
+      {
+        "label": "motorcycle",
+        "confidence": 0.862,
+        "bbox": [
+          1024,
+          365,
+          1251,
+          517
+        ],
+        "color": "blue",
+        "size": "small",
+        "position": "right"
+      },
+      {
+        "label": "car",
+        "confidence": 0.859,
+        "bbox": [
+          143,
+          291,
+          415,
+          401
+        ],
+        "color": "gray",
+        "size": "small",
+        "position": "left"
+      }
+    ]
+  },
+  {
+    "image_id": "medDktIQqJs",
+    "processing_time_s": 0.349,
+    "objects": [
+      {
+        "label": "person",
+        "confidence": 0.925,
+        "bbox": [
+          561,
+          46,
+          947,
+          706
+        ],
+        "color": "blue",
+        "size": "large",
+        "position": "center"
+      },
+      {
+        "label": "person",
+        "confidence": 0.895,
+        "bbox": [
+          501,
+          145,
+          632,
+          380
+        ],
+        "color": "blue",
+        "size": "small",
+        "position": "center"
+      },
+      {
+        "label": "person",
+        "confidence": 0.893,
+        "bbox": [
+          0,
+          120,
+          285,
+          667
+        ],
+        "color": "black",
+        "size": "medium",
+        "position": "left"
+      }
+    ]
+  },
+  {
+    "image_id": "uVM4mKxpwt0",
+    "processing_time_s": 0.389,
+    "objects": [
+      {
+        "label": "car",
+        "confidence": 0.918,
+        "bbox": [
+          193,
+          71,
+          360,
+          232
+        ],
+        "color": "blue",
+        "size": "medium",
+        "position": "center"
+      },
+      {
+        "label": "person",
+        "confidence": 0.887,
+        "bbox": [
+          125,
+          52,
+          234,
+          242
+        ],
+        "color": "white",
+        "size": "medium",
+        "position": "center"
+      },
+      {
+        "label": "person",
+        "confidence": 0.886,
+        "bbox": [
+          18,
+          61,
+          136,
+          307
+        ],
+        "color": "blue",
+        "size": "medium",
+        "position": "left"
+      }
+    ]
+  },
+  {
+    "image_id": "ZoU56YaEZy8",
+    "processing_time_s": 0.3,
+    "objects": [
+      {
+        "label": "person",
+        "confidence": 0.911,
+        "bbox": [
+          39,
+          20,
+          620,
+          708
+        ],
+        "color": "blue",
+        "size": "large",
+        "position": "left"
+      },
+      {
+        "label": "tie",
+        "confidence": 0.898,
+        "bbox": [
+          425,
+          453,
+          618,
+          708
+        ],
+        "color": "blue",
+        "size": "medium",
+        "position": "center"
+      }
+    ]
+  }
+]

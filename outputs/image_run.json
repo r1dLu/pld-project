@@ -1,0 +1,7 @@
+{
+  "model": "yolo26m",
+  "ultralytics_version": "8.4.262",
+  "min_confidence": 0.25,
+  "images": 10,
+  "total_time_s": 7.605
+}
