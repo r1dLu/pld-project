@@ -109,6 +109,5 @@ Nobody looks at model results on this data before the answer key is final.
 
 ## Use of AI assistants
 
-We used Claude to help plan the project, organise our workspace, write code and choose
-the 10 images. The labels were made by hand. Each team member must be able to explain
+We used Claude to help plan the project and organise our workspace. The labels were made by hand. Each team member must be able to explain
 the code.
