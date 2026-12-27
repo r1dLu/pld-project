@@ -83,6 +83,30 @@ Steps 1a and 1b use Apify credit and stop at 1 USD per run. Change this with `--
 | text | The comment without links. We label this one, and both pipelines read it. |
 | text_normalised | The same comment with standard Arabic spelling. Used to find duplicates and to match names when scoring. |
 
+## Step 2: label the data by hand
+
+**2a. Make the labelling sheets.** This chooses 150 comments at random and makes one sheet
+for Rida, one for Lynn, and one for the objects in the 10 images:
+
+```
+python src/evaluation/make_sheets.py
+```
+
+**2b. Fill in the sheets** in `data/gold/`, following the Labelling Rules in Notion. Both
+labellers work alone. The 5 audio transcripts are typed by hand in `data/gold/transcripts/`.
+
+**2c. Compare the two comment sheets.** This prints Cohen's kappa and makes two short sheets
+with only the differences, `settle_sentiment.xlsx` and `settle_names.xlsx`:
+
+```
+python src/evaluation/settle_labels.py
+```
+
+**2d. Make the final answer key.** When the `final` column of both sheets is filled in, run
+the same command again. It checks every label and saves `data/gold/comments_final.csv`.
+
+Nobody looks at model results on this data before the answer key is final.
+
 ## Use of AI assistants
 
 We used Claude to help plan the project and write code. Each team member must be
