@@ -1,0 +1,14 @@
+Look at this picture and choose exactly three objects that you can see clearly.
+
+For each object, give:
+
+- label: what the object is. Use only a name from the list below.
+- color: the color covering most of the object. Use only: red, orange, yellow, green, blue, purple, pink, brown, black, white, gray.
+- size: imagine a box drawn tightly around the object. Write "small" if the box covers less than 5% of the picture, "medium" if it covers 5% to 25%, and "large" if it covers more than 25%.
+- position: cut the picture into three equal columns. Write "left", "center" or "right" for the column that holds the centre of the box.
+
+Names you can use for label:
+person, bicycle, car, motorcycle, airplane, bus, train, truck, boat, traffic light, fire hydrant, stop sign, parking meter, bench, bird, cat, dog, horse, sheep, cow, elephant, bear, zebra, giraffe, backpack, umbrella, handbag, tie, suitcase, frisbee, skis, snowboard, sports ball, kite, baseball bat, baseball glove, skateboard, surfboard, tennis racket, bottle, wine glass, cup, fork, knife, spoon, bowl, banana, apple, sandwich, orange, broccoli, carrot, hot dog, pizza, donut, cake, chair, couch, potted plant, bed, dining table, toilet, tv, laptop, mouse, remote, keyboard, cell phone, microwave, oven, toaster, sink, refrigerator, book, clock, vase, scissors, teddy bear, hair drier, toothbrush
+
+Answer only with JSON in this form, without any other text:
+{"objects": [{"label": "...", "color": "...", "size": "...", "position": "..."}, {"label": "...", "color": "...", "size": "...", "position": "..."}, {"label": "...", "color": "...", "size": "...", "position": "..."}]}
