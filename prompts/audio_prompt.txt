@@ -1,0 +1,7 @@
+Listen to this recording and write exactly what is said.
+Write it in the speaker's dialect. Do not correct the grammar.
+Write numbers as words.
+If you cannot understand a word, write [غير واضح].
+Leave out music and background noise.
+Answer only with JSON in this form, without any other text:
+{"text": "..."}
