@@ -1,9 +1,11 @@
 apify-client>=3.6,<4
+google-genai
 imageio-ffmpeg>=0.6
+jiwer>=3.0
+matplotlib>=3.8
 openpyxl>=3.1
 pandas>=2.2
 python-dotenv>=1.0
 requests>=2.32
 scikit-learn>=1.5
 yt-dlp[default,deno]
-google-genai
