@@ -1,4 +1,6 @@
 apify-client>=3.6,<4
+av>=17,<19
+faster-whisper>=1.2,<2
 google-genai
 imageio-ffmpeg>=0.6
 jiwer>=3.0
@@ -8,4 +10,5 @@ pandas>=2.2
 python-dotenv>=1.0
 requests>=2.32
 scikit-learn>=1.5
+ultralytics>=8.4,<9
 yt-dlp[default,deno]

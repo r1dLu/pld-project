@@ -3,3 +3,9 @@
 __pycache__/
 .DS_Store
 data/image_candidates/
+models/
+outputs_test/
+data/test_images/
+data/test_audio/
+data/practice*.py
+run_*.bat
