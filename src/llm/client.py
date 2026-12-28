@@ -14,7 +14,7 @@ LOG_FILE = Path("outputs/llm_log.jsonl")  # every answer is saved here
 
 
 class LLMClient:
-    def __init__(self, model=None, retries=3):
+    def __init__(self, model=None, retries=30):
         load_dotenv()
         key = os.getenv("GEMINI_API_KEY")
         if not key:
@@ -42,7 +42,7 @@ class LLMClient:
                 response = self.client.models.generate_content(
                     model=self.model,
                     contents=parts,
-                    config=types.GenerateContentConfig(response_mime_type="application/json"),
+                    config=types.GenerateContentConfig(response_mime_type="application/json", temperature=0),
                 )
                 self._save(prompt, files, response, time.time() - start)
                 answer = json.loads(response.text)  # fails if the JSON is not valid
@@ -53,7 +53,7 @@ class LLMClient:
                 print(f"Attempt {attempt} failed: {error}")
                 if attempt == self.retries:
                     raise
-                time.sleep(60 if "429" in str(error) else 5)  # 429 = too many requests
+                time.sleep(60 if "429" in str(error) else 60)  # 429 = too many requests
 
     def _save(self, prompt, files, response, seconds):
         usage = response.usage_metadata
