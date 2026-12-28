@@ -27,6 +27,7 @@ import pandas as pd
 from sklearn.metrics import accuracy_score, confusion_matrix, f1_score
 
 sys.path.append(str(Path(__file__).resolve().parents[1] / "scraping"))
+from arabic_numbers import numbers_to_digits
 from clean_comments import CommentCleaner
 
 GOLD = Path("data/gold")
@@ -50,8 +51,9 @@ def clean_name(name: str) -> str:
 
 
 def clean_speech(text: str) -> str:
-    """Remove what is not a spoken word: punctuation, vowel marks and unclear parts."""
+    """Keep only the spoken words, with every number written in digits."""
     text = CommentCleaner.normalise(text.replace("[غير واضح]", " "))
+    text = numbers_to_digits(re.sub(r"[^\w\s,٬]", " ", text))
     return " ".join(re.sub(r"[^\w\s]", " ", text).split())
 
 

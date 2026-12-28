@@ -43,6 +43,13 @@ def main() -> None:
     # 1 of the 4 words is wrong. Commas and vowel marks do not count as mistakes
     scores = evaluator.speech(["الكهرباء مقطوعة في بيروت"], ["الكَهرباء، مقطوعة من بيروت"])
     check("WER", scores["WER"], 1 / 4)
+
+    # A number is right in words and in digits
+    gold = ["صرلنا ستين سنة", "بال اربع وعشرين ساعة", "اربعين الف سيارة", "سنة ألف وتسعمية وخمسة وسبعين"]
+    scores = evaluator.speech(gold, ["صرلنا 60 سنة", "بالـ ٢٤ ساعة", "40,000 سيارة", "سنة 1975"])
+    check("WER with the same numbers", scores["WER"], 0)
+    scores = evaluator.speech(["خمسين شخص"], ["15 شخص"])
+    check("WER with a wrong number", scores["WER"], 1 / 2)
     print("All the scores are right.")
 
 
