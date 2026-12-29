@@ -12,3 +12,4 @@ requests>=2.32
 scikit-learn>=1.5
 ultralytics>=8.4,<9
 yt-dlp[default,deno]
+transformers
