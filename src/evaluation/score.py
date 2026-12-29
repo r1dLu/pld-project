@@ -241,7 +241,7 @@ def draw_sentiment(matrices: dict, path: Path) -> None:
         chart.set_xticks(range(3), SENTIMENTS)
         chart.set_yticks(range(3), SENTIMENTS)
         chart.set_xlabel("Answer of the pipeline")
-        chart.set_ylabel("Our label")
+        chart.set_ylabel("Gold label")
         chart.set_title(f"Pipeline {pipeline}")
     figure.tight_layout()
     figure.savefig(path, dpi=200)
