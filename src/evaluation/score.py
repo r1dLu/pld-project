@@ -8,6 +8,8 @@ Saves:
     outputs/figures/sentiment.png      which sentiments each pipeline mixes up
     outputs/figures/comparison.png     the main scores next to each other
 
+The time, the cost and the failed answers come from efficiency.py.
+
 Run from the project folder:
     python src/evaluation/score.py
 """
@@ -29,13 +31,17 @@ from sklearn.metrics import accuracy_score, confusion_matrix, f1_score
 sys.path.append(str(Path(__file__).resolve().parents[1] / "scraping"))
 from arabic_numbers import numbers_to_digits
 from clean_comments import CommentCleaner
+from efficiency import score_efficiency
 
 GOLD = Path("data/gold")
 OUTPUTS = Path("outputs")
 SENTIMENTS = ["positive", "negative", "neutral"]
 NAME_TYPES = ["PER", "LOC", "ORG"]
+ATTACHED = "وفبلك"  # letters that Arabic joins to the next word, as in بلبنان
 ATTRIBUTES = ["color", "size", "position"]
 PIPELINES = ["A", "B"]
+LOWER_IS_BETTER = ["WER", "CER", "Seconds per comment", "Seconds per image", "Seconds per clip",
+                   "Total cost (USD)", "Failed answers (%)"]
 
 # Where each pipeline saves its results
 TEXT_FILES = {"A": OUTPUTS / "text_results.csv", "B": OUTPUTS / "llm_text_results.csv"}
@@ -48,6 +54,20 @@ log = logging.getLogger("score")
 def clean_name(name: str) -> str:
     """Write a name in one standard way, so that إيران and ايران count as the same."""
     return CommentCleaner.normalise(name)
+
+
+def without_attached_letters(name: str, real_names: set) -> str:
+    """Turn بلبنان into لبنان, but only if لبنان is one of the real names of the comment."""
+    shorter = name
+    for _ in range(2):  # at most two letters, as in وبلبنان
+        if shorter[:1] not in ATTACHED:
+            break
+        if shorter.startswith("لل") and "ال" + shorter[2:] in real_names:  # للعراق is العراق
+            return "ال" + shorter[2:]
+        shorter = shorter[1:]
+        if shorter in real_names:
+            return shorter
+    return name
 
 
 def clean_speech(text: str) -> str:
@@ -76,6 +96,14 @@ class Evaluator:
         recall = right / real if real else 0.0
         f1 = 2 * precision * recall / (precision + recall) if right else 0.0
         return {"Precision": precision, "Recall": recall, "F1": f1}
+
+    def names_without_attached(self, gold: list[set], predicted: list[set]) -> dict[str, float]:
+        """The same scores, but بلبنان also counts as right when the real name is لبنان."""
+        fixed = []
+        for g, p in zip(gold, predicted):
+            real = {t: {name for kind, name in g if kind == t} for t in NAME_TYPES}
+            fixed.append({(t, name if name in real[t] else without_attached_letters(name, real[t])) for t, name in p})
+        return self.names(gold, fixed)
 
     def match_objects(self, gold: list[dict], predicted: list[dict]) -> list[tuple[dict, dict]]:
         """Pair each predicted object with a gold object of the same name, each used only once.
@@ -124,8 +152,11 @@ def split_gold_names(row: pd.Series) -> set:
 
 
 def read_predicted_names(cell: str) -> set:
-    """Turn the JSON list of a pipeline into a set of (type, name)."""
-    return {(e["type"], clean_name(e["text"])) for e in json.loads(cell or "[]") if e["type"] in NAME_TYPES}
+    """Turn the JSON list of a pipeline into a set of (type, name).
+
+    Gemini's file calls the name "text", and CAMeLBERT's file calls it "name".
+    """
+    return {(e["type"], clean_name(e.get("text") or e["name"])) for e in json.loads(cell or "[]") if e["type"] in NAME_TYPES}
 
 
 def score_text(evaluator: Evaluator) -> tuple[dict, dict]:
@@ -146,6 +177,7 @@ def score_text(evaluator: Evaluator) -> tuple[dict, dict]:
         scores[pipeline] = {
             **{("Sentiment", k): v for k, v in evaluator.sentiment(right, answer).items()},
             **{("NER", k): v for k, v in evaluator.names(gold_names, found_names).items()},
+            ("NER", "F1 without attached letters"): evaluator.names_without_attached(gold_names, found_names)["F1"],
         }
         matrices[pipeline] = confusion_matrix(right, answer, labels=SENTIMENTS)
     return scores, matrices
@@ -191,7 +223,7 @@ def make_table(*parts: dict) -> pd.DataFrame:
         a, b = columns["A"].get(key), columns["B"].get(key)
         better = ""
         if a is not None and b is not None:
-            lower_is_better = key[1] in ("WER", "CER")
+            lower_is_better = key[1] in LOWER_IS_BETTER
             better = "Equal" if round(a, 3) == round(b, 3) else "A" if (a < b) == lower_is_better else "B"
         rows.append({"Task": key[0], "Metric": key[1], "A": a, "B": b, "Better": better})
     return pd.DataFrame(rows, columns=["Task", "Metric", "A", "B", "Better"])
@@ -224,7 +256,7 @@ def draw_comparison(table: pd.DataFrame, path: Path) -> None:
         values = table[pipeline].astype(float)
         bars = chart.barh([p + shift for p in places], values.fillna(0), height=0.36, color=color, label=f"Pipeline {pipeline}")
         chart.bar_label(bars, ["" if pd.isna(v) else f"{v:.2f}" for v in values], padding=3, fontsize=8)
-    names = [f"{t}: {m}" + (" (lower is better)" if m in ("WER", "CER") else "") for t, m in zip(table["Task"], table["Metric"])]
+    names = [f"{t}: {m}" + (" (lower is better)" if m in LOWER_IS_BETTER else "") for t, m in zip(table["Task"], table["Metric"])]
     chart.set_yticks(places, names)
     chart.invert_yaxis()
     chart.set_xlim(0, max(1.1, table[PIPELINES].astype(float).max().max() * 1.1))
@@ -242,7 +274,7 @@ def main() -> None:
         sys.exit("Make the answer key first: python src/evaluation/settle_labels.py")
     evaluator = Evaluator()
     text, matrices = score_text(evaluator)
-    table = make_table(text, score_images(evaluator), score_speech(evaluator))
+    table = make_table(text, score_images(evaluator), score_speech(evaluator), score_efficiency())
     if table.empty:
         sys.exit("There are no results to score yet.")
 
@@ -251,7 +283,7 @@ def main() -> None:
     table.round(3).to_csv(OUTPUTS / "tables" / "comparison.csv", index=False, encoding="utf-8-sig")
     if matrices:
         draw_sentiment(matrices, OUTPUTS / "figures" / "sentiment.png")
-    draw_comparison(table, OUTPUTS / "figures" / "comparison.png")
+    draw_comparison(table[table["Task"] != "Efficiency"], OUTPUTS / "figures" / "comparison.png")
     print(table.round(3).fillna("-").to_string(index=False))
 
 

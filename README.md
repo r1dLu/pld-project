@@ -107,7 +107,39 @@ the same command again. It checks every label and saves `data/gold/comments_fina
 
 Nobody looks at model results on this data before the answer key is final.
 
+## Step 3: run Pipeline A, the specialised models
+
+These run on your own computer and are free. The models are downloaded the first time:
+
+```
+python src/text/pipeline_a.py
+python src/vision/detect_objects.py
+python src/speech/transcribe_audio.py
+```
+
+## Step 4: run Pipeline B, the LLM
+
+Add the line `GEMINI_API_KEY=` to `.env` and paste your Gemini key after it. Then run:
+
+```
+python src/llm/run_text.py
+python src/llm/run_images.py
+python src/llm/run_audio.py
+```
+
+## Step 5: score both pipelines
+
+First test the scoring code on small examples, then score the real results:
+
+```
+python src/evaluation/test_score.py
+python src/evaluation/score.py
+```
+
+This saves the comparison table in `outputs/tables/` and two charts in `outputs/figures/`.
+
 ## Use of AI assistants
 
-We used Claude to help plan the project and organise our workspace. The labels were made by hand. Each team member must be able to explain
-the code.
+We used Claude to help plan the project, write code, choose the 10 images, draft parts of the
+report and organise our workspace. The labels were made by hand. Each team member must be able
+to explain the code.

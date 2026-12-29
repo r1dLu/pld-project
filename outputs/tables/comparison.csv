@@ -1,0 +1,18 @@
+﻿Task,Metric,A,B,Better
+Sentiment,Accuracy,0.807,0.787,A
+Sentiment,Macro-F1,0.646,0.646,Equal
+NER,Precision,0.586,0.85,B
+NER,Recall,0.622,0.832,B
+NER,F1,0.603,0.841,B
+NER,F1 without attached letters,0.848,0.862,B
+Objects,Object precision,0.69,0.733,B
+Objects,Color accuracy,0.4,0.773,B
+Objects,Size accuracy,0.65,0.5,A
+Objects,Position accuracy,0.75,0.773,B
+Speech,WER,0.313,0.264,B
+Speech,CER,0.149,0.113,B
+Efficiency,Seconds per comment,,0.223,
+Efficiency,Seconds per image,0.761,4.416,A
+Efficiency,Seconds per clip,59.336,32.58,B
+Efficiency,Total cost (USD),0.0,0.15,A
+Efficiency,Failed answers (%),0.0,0.0,Equal
