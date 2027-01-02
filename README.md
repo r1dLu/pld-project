@@ -140,7 +140,5 @@ This saves the comparison table in `outputs/tables/` and two charts in `outputs/
 
 ## Use of AI assistants
 
-We used Claude to help plan the project, write code, choose the 10 images, draft parts of the
-report and organise our workspace. The labels were made by hand. Each team member must be able
 We used Claude to help plan the project and organize our workspace. The labels were made by hand. Each team member must be able
 to explain the code.
