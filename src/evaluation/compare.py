@@ -1,4 +1,3 @@
-"""List comments where Pipeline A and Pipeline B disagree (run from the project folder)."""
 import csv
 import json
 import random
@@ -16,7 +15,6 @@ def read(path):
 
 
 def names(cell):
-    """Turn the entities column into a set of (type, name) pairs."""
     result = set()
     for item in json.loads(cell or "[]"):
         kind = item.get("type") or item.get("label") or item.get("entity_type")
@@ -50,7 +48,7 @@ print(f"Compared {len(set(a) & set(b))} comments")
 print(f"Sentiment disagreements: {len(sentiment)}")
 print(f"Name disagreements: {len(entity)}")
 
-random.seed(1)  # the same random sample every time
+random.seed(1)
 with open(OUT_FILE, "w", encoding="utf-8-sig", newline="") as f:
     writer = csv.writer(f)
     writer.writerow(["kind", "comment_id", "text", "pipeline_A", "pipeline_B",

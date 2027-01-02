@@ -1,5 +1,3 @@
-"""Pipeline B: sentiment and names for every comment, using the LLM."""
-
 import argparse
 import json
 from pathlib import Path
@@ -39,7 +37,7 @@ def main():
         table = table.head(args.limit)
 
     done = pd.DataFrame()
-    if OUTPUT.exists():  # continue where we stopped
+    if OUTPUT.exists():
         done = pd.read_csv(OUTPUT, encoding="utf-8-sig", keep_default_na=False)
         table = table[~table["comment_id"].isin(done["comment_id"])]
 
@@ -57,7 +55,7 @@ def main():
             for r in results:
                 if r["sentiment"] not in SENTIMENTS:
                     raise ValueError("Unknown sentiment.")
-                r["score"], r["entities"]  # must exist
+                r["score"], r["entities"]
 
         answer = llm.ask(PROMPT + json.dumps(comments, ensure_ascii=False), check=check)
 

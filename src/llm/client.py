@@ -1,5 +1,3 @@
-"""LLMClient: sends a prompt to Gemini and returns the answer as JSON."""
-
 import hashlib
 import json
 import os
@@ -10,7 +8,7 @@ from dotenv import load_dotenv
 from google import genai
 from google.genai import types
 
-LOG_FILE = Path("outputs/llm_log.jsonl")  # every answer is saved here
+LOG_FILE = Path("outputs/llm_log.jsonl")
 
 
 class LLMClient:
@@ -24,11 +22,7 @@ class LLMClient:
         self.retries = retries
 
     def ask(self, prompt, files=(), check=None):
-        """Send the prompt (and optional image/audio files) and return JSON.
 
-        files: list of paths, for images and audio.
-        check: a function that raises an error if the answer is incomplete.
-        """
         parts = [prompt]
         for path in files:
             path = Path(path)
@@ -45,7 +39,7 @@ class LLMClient:
                     config=types.GenerateContentConfig(response_mime_type="application/json", temperature=0),
                 )
                 self._save(prompt, files, response, time.time() - start)
-                answer = json.loads(response.text)  # fails if the JSON is not valid
+                answer = json.loads(response.text)
                 if check:
                     check(answer)
                 return answer
@@ -53,7 +47,7 @@ class LLMClient:
                 print(f"Attempt {attempt} failed: {error}")
                 if attempt == self.retries:
                     raise
-                time.sleep(60 if "429" in str(error) else 60)  # 429 = too many requests
+                time.sleep(60 if "429" in str(error) else 60)
 
     def _save(self, prompt, files, response, seconds):
         usage = response.usage_metadata

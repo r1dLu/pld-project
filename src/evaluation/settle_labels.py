@@ -1,14 +1,3 @@
-"""Step 3: compare the two comment sheets and make the final answer key.
-
-Run it twice, from the project folder:
-    python src/evaluation/settle_labels.py
-
-The first time, it finds where Rida and Lynn differ, prints how much they agree
-(Cohen's kappa) and makes two sheets for Batoul in data/gold/. When she has
-filled them in, the second run saves the answer key in
-data/gold/comments_final.csv.
-"""
-
 import logging
 import sys
 from pathlib import Path
@@ -25,7 +14,7 @@ NAMES_FILE = GOLD_FOLDER / "settle_names.xlsx"
 FINAL_FILE = GOLD_FOLDER / "comments_final.csv"
 
 NAME_TYPES = ["PER", "LOC", "ORG"]
-NO_NAMES = "-"  # Batoul writes this when the comment has no name of that type
+NO_NAMES = "-"
 
 SENTIMENT_HELP = [
     "Fill in the yellow column only. Follow the Labelling Rules page in Notion.",
@@ -44,18 +33,15 @@ log = logging.getLogger("settle_labels")
 
 
 def read_sheet(path: Path) -> pd.DataFrame:
-    """Read an Excel sheet as text, keeping empty cells empty."""
     return pd.read_excel(path, sheet_name="Labels", dtype=str, keep_default_na=False)
 
 
 def split_names(cell: str) -> list[str]:
-    """Turn 'بيروت | طرابلس' into a list of names, each one only once."""
     names = [name.strip() for name in cell.split("|")]
     return list(dict.fromkeys(name for name in names if name and name != NO_NAMES))
 
 
 def find_differences(rida: pd.DataFrame, lynn: pd.DataFrame) -> tuple[list[list], list[list]]:
-    """Return the rows where the sentiments differ, and the rows where the names differ."""
     sentiments, names = [], []
     for first, second in zip(rida.to_dict("records"), lynn.to_dict("records")):
         start = [int(first["number"]), first["text"]]
@@ -68,7 +54,6 @@ def find_differences(rida: pd.DataFrame, lynn: pd.DataFrame) -> tuple[list[list]
 
 
 def make_settling_sheets(rida: pd.DataFrame, lynn: pd.DataFrame) -> None:
-    """Print the agreement and save the two sheets for Batoul."""
     sentiments, names = find_differences(rida, lynn)
     kappa = cohen_kappa_score(rida["sentiment"], lynn["sentiment"])
     log.info("Same sentiment in %d of %d comments", len(rida) - len(sentiments), len(rida))
@@ -87,7 +72,6 @@ def make_settling_sheets(rida: pd.DataFrame, lynn: pd.DataFrame) -> None:
 
 
 def make_answer_key(rida: pd.DataFrame) -> None:
-    """Put the agreed labels and Batoul's decisions together, and save the answer key."""
     sentiments, names = read_sheet(SENTIMENT_FILE), read_sheet(NAMES_FILE)
     final = rida.set_index("number").copy()
     problems = []
@@ -115,7 +99,6 @@ def make_answer_key(rida: pd.DataFrame) -> None:
 
 
 def main() -> None:
-    """Make the sheets for Batoul, or the answer key if she has finished."""
     logging.basicConfig(level=logging.INFO, format="%(levelname)s: %(message)s")
     rida, lynn = read_sheet(RIDA_FILE), read_sheet(LYNN_FILE)
     if list(rida["comment_id"]) != list(lynn["comment_id"]):

@@ -1,13 +1,3 @@
-"""Step 1a: find videos on our topic and download their pictures.
-
-Searches YouTube through Apify with the searches in data/searches.txt.
-Saves the list of videos in data/videos_found.csv and each video's picture
-in data/image_candidates/, so we can choose the best 10 by hand.
-
-Run from the project folder:
-    python src/scraping/find_videos.py
-"""
-
 import argparse
 import logging
 import os
@@ -20,7 +10,7 @@ import requests
 from apify_client import ApifyClient
 from dotenv import load_dotenv
 
-ACTOR_ID = "streamers/youtube-scraper"  # the Apify tool we use
+ACTOR_ID = "streamers/youtube-scraper"
 SEARCHES_FILE = Path("data/searches.txt")
 VIDEOS_FILE = Path("data/videos_found.csv")
 PICTURES_FOLDER = Path("data/image_candidates")
@@ -29,20 +19,16 @@ log = logging.getLogger("find_videos")
 
 
 def read_lines(path: Path) -> list[str]:
-    """Return the lines of a text file, without blank lines and notes."""
     lines = [line.strip() for line in path.read_text(encoding="utf-8-sig").splitlines()]
     return [line for line in lines if line and not line.startswith("#")]
 
 
 class VideoFinder:
-    """Finds YouTube videos through Apify and downloads their pictures."""
-
     def __init__(self, client: ApifyClient, max_cost_usd: float = 1.0) -> None:
         self.client = client
         self.max_cost_usd = max_cost_usd
 
     def search(self, searches: list[str], per_search: int) -> pd.DataFrame:
-        """Return the videos found, with the most commented first."""
         run = self.client.actor(ACTOR_ID).call(
             run_input={
                 "searchQueries": searches,
@@ -75,7 +61,6 @@ class VideoFinder:
 
     @staticmethod
     def download_pictures(videos: pd.DataFrame, folder: Path) -> int:
-        """Save every video's picture as <video_id>.jpg and return how many worked."""
         folder.mkdir(parents=True, exist_ok=True)
         saved = 0
         for video in videos.itertuples():
@@ -93,7 +78,6 @@ class VideoFinder:
 
 
 def main() -> None:
-    """Read the settings, find the videos and save the results."""
     parser = argparse.ArgumentParser(description="Find YouTube videos with Apify.")
     parser.add_argument("--per-search", type=int, default=20, help="videos per search")
     parser.add_argument("--max-cost", type=float, default=1.0, help="spending limit in USD")

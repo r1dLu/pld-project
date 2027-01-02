@@ -1,19 +1,3 @@
-"""Step 5: score both pipelines against our answer key.
-
-Pipeline A is the specialised models, Pipeline B is the LLM. Results that are
-not on GitHub yet are skipped, so the script can be run at any time.
-
-Saves:
-    outputs/tables/comparison.csv      all the scores
-    outputs/figures/sentiment.png      which sentiments each pipeline mixes up
-    outputs/figures/comparison.png     the main scores next to each other
-
-The time, the cost and the failed answers come from efficiency.py.
-
-Run from the project folder:
-    python src/evaluation/score.py
-"""
-
 import json
 import logging
 import re
@@ -23,7 +7,7 @@ from pathlib import Path
 import jiwer
 import matplotlib
 
-matplotlib.use("Agg")  # save the charts as files, without opening a window
+matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import pandas as pd
 from sklearn.metrics import accuracy_score, confusion_matrix, f1_score
@@ -37,13 +21,12 @@ GOLD = Path("data/gold")
 OUTPUTS = Path("outputs")
 SENTIMENTS = ["positive", "negative", "neutral"]
 NAME_TYPES = ["PER", "LOC", "ORG"]
-ATTACHED = "وفبلك"  # letters that Arabic joins to the next word, as in بلبنان
+ATTACHED = "وفبلك"
 ATTRIBUTES = ["color", "size", "position"]
 PIPELINES = ["A", "B"]
 LOWER_IS_BETTER = ["WER", "CER", "Seconds per comment", "Seconds per image", "Seconds per clip",
                    "Total cost (USD)", "Failed answers (%)"]
 
-# Where each pipeline saves its results
 TEXT_FILES = {"A": OUTPUTS / "text_results.csv", "B": OUTPUTS / "llm_text_results.csv"}
 IMAGE_FILES = {"A": OUTPUTS / "image_objects.json", "B": OUTPUTS / "llm_image_objects.json"}
 SPEECH_FOLDERS = {"A": OUTPUTS / "transcripts", "B": OUTPUTS / "llm_transcripts"}
@@ -52,17 +35,15 @@ log = logging.getLogger("score")
 
 
 def clean_name(name: str) -> str:
-    """Write a name in one standard way, so that إيران and ايران count as the same."""
     return CommentCleaner.normalise(name)
 
 
 def without_attached_letters(name: str, real_names: set) -> str:
-    """Turn بلبنان into لبنان, but only if لبنان is one of the real names of the comment."""
     shorter = name
-    for _ in range(2):  # at most two letters, as in وبلبنان
+    for _ in range(2):
         if shorter[:1] not in ATTACHED:
             break
-        if shorter.startswith("لل") and "ال" + shorter[2:] in real_names:  # للعراق is العراق
+        if shorter.startswith("لل") and "ال" + shorter[2:] in real_names:
             return "ال" + shorter[2:]
         shorter = shorter[1:]
         if shorter in real_names:
@@ -71,24 +52,20 @@ def without_attached_letters(name: str, real_names: set) -> str:
 
 
 def clean_speech(text: str) -> str:
-    """Keep only the spoken words, with every number written in digits."""
     text = CommentCleaner.normalise(text.replace("[غير واضح]", " "))
     text = numbers_to_digits(re.sub(r"[^\w\s,٬]", " ", text))
     return " ".join(re.sub(r"[^\w\s]", " ", text).split())
 
 
 class Evaluator:
-    """Compares the answers of a pipeline with the answer key."""
 
     def sentiment(self, gold: list[str], predicted: list[str]) -> dict[str, float]:
-        """Accuracy: the share of right answers. Macro-F1: every sentiment counts the same."""
         return {
             "Accuracy": accuracy_score(gold, predicted),
             "Macro-F1": f1_score(gold, predicted, labels=SENTIMENTS, average="macro", zero_division=0),
         }
 
     def names(self, gold: list[set], predicted: list[set]) -> dict[str, float]:
-        """Compare the names of each comment. A name is right if its text and type are right."""
         right = sum(len(g & p) for g, p in zip(gold, predicted))
         found = sum(len(p) for p in predicted)
         real = sum(len(g) for g in gold)
@@ -98,7 +75,6 @@ class Evaluator:
         return {"Precision": precision, "Recall": recall, "F1": f1}
 
     def names_without_attached(self, gold: list[set], predicted: list[set]) -> dict[str, float]:
-        """The same scores, but بلبنان also counts as right when the real name is لبنان."""
         fixed = []
         for g, p in zip(gold, predicted):
             real = {t: {name for kind, name in g if kind == t} for t in NAME_TYPES}
@@ -106,11 +82,7 @@ class Evaluator:
         return self.names(gold, fixed)
 
     def match_objects(self, gold: list[dict], predicted: list[dict]) -> list[tuple[dict, dict]]:
-        """Pair each predicted object with a gold object of the same name, each used only once.
 
-        If a picture has several objects with the same name, the pair with the
-        most equal attributes is chosen first.
-        """
         pairs = [
             (sum(g[a] == p[a] for a in ATTRIBUTES), i, j)
             for i, g in enumerate(gold)
@@ -126,10 +98,7 @@ class Evaluator:
         return matches
 
     def objects(self, gold: dict[str, list], predicted: dict[str, list]) -> dict[str, float]:
-        """Precision: the share of predicted objects that are really there.
 
-        The attributes are checked only for the objects that were named correctly.
-        """
         matches = []
         for image, objects in gold.items():
             matches += self.match_objects(objects, predicted.get(image, []))
@@ -141,26 +110,20 @@ class Evaluator:
         return scores
 
     def speech(self, gold: list[str], predicted: list[str]) -> dict[str, float]:
-        """WER: the share of wrong words. CER: the share of wrong letters. Lower is better."""
         gold, predicted = [clean_speech(t) for t in gold], [clean_speech(t) for t in predicted]
         return {"WER": jiwer.wer(gold, predicted), "CER": jiwer.cer(gold, predicted)}
 
 
 def split_gold_names(row: pd.Series) -> set:
-    """Turn the PER, LOC and ORG cells of the answer key into a set of (type, name)."""
     return {(t, clean_name(n)) for t in NAME_TYPES for n in row[t].split("|") if n.strip()}
 
 
 def read_predicted_names(cell: str) -> set:
-    """Turn the JSON list of a pipeline into a set of (type, name).
 
-    Gemini's file calls the name "text", and CAMeLBERT's file calls it "name".
-    """
     return {(e["type"], clean_name(e.get("text") or e["name"])) for e in json.loads(cell or "[]") if e["type"] in NAME_TYPES}
 
 
 def score_text(evaluator: Evaluator) -> tuple[dict, dict]:
-    """Score sentiment and names. Also return the confusion matrices for the chart."""
     gold = pd.read_csv(GOLD / "comments_final.csv", encoding="utf-8-sig", keep_default_na=False, dtype=str)
     scores, matrices = {}, {}
     for pipeline, path in TEXT_FILES.items():
@@ -184,7 +147,6 @@ def score_text(evaluator: Evaluator) -> tuple[dict, dict]:
 
 
 def score_images(evaluator: Evaluator) -> dict:
-    """Score the objects and their attributes."""
     sheet = pd.read_excel(GOLD / "images_rida.xlsx", sheet_name="Labels", dtype=str, keep_default_na=False)
     sheet = sheet[sheet["object"] != ""].rename(columns={"object": "label"})
     gold = {Path(image).stem: rows.to_dict("records") for image, rows in sheet.groupby("image")}
@@ -200,7 +162,6 @@ def score_images(evaluator: Evaluator) -> dict:
 
 
 def score_speech(evaluator: Evaluator) -> dict:
-    """Score the transcripts."""
     files = sorted((GOLD / "transcripts").glob("track_*.txt"))
     gold = [file.read_text(encoding="utf-8-sig") for file in files]
     scores = {}
@@ -215,7 +176,6 @@ def score_speech(evaluator: Evaluator) -> dict:
 
 
 def make_table(*parts: dict) -> pd.DataFrame:
-    """Put all the scores in one table and say which pipeline is better."""
     columns = {p: {k: v for part in parts for k, v in part.get(p, {}).items()} for p in PIPELINES}
     order = list(dict.fromkeys(key for part in parts for p in PIPELINES for key in part.get(p, {})))
     rows = []
@@ -230,7 +190,6 @@ def make_table(*parts: dict) -> pd.DataFrame:
 
 
 def draw_sentiment(matrices: dict, path: Path) -> None:
-    """Draw one table per pipeline: the right sentiment against the answer."""
     figure, charts = plt.subplots(1, len(matrices), figsize=(4.6 * len(matrices), 4.2), squeeze=False)
     for chart, (pipeline, matrix) in zip(charts[0], matrices.items()):
         chart.imshow(matrix, cmap="Blues", vmin=0, vmax=matrix.sum(axis=1).max())
@@ -249,7 +208,6 @@ def draw_sentiment(matrices: dict, path: Path) -> None:
 
 
 def draw_comparison(table: pd.DataFrame, path: Path) -> None:
-    """Draw the scores of both pipelines next to each other."""
     figure, chart = plt.subplots(figsize=(9, 0.5 * len(table) + 1.5))
     places = range(len(table))
     for shift, pipeline, color in ((-0.2, "A", "#2a78d6"), (0.2, "B", "#eb6834")):
@@ -268,7 +226,6 @@ def draw_comparison(table: pd.DataFrame, path: Path) -> None:
 
 
 def main() -> None:
-    """Score everything that is ready and save the table and the charts."""
     logging.basicConfig(level=logging.INFO, format="%(levelname)s: %(message)s")
     if not (GOLD / "comments_final.csv").exists():
         sys.exit("Make the answer key first: python src/evaluation/settle_labels.py")

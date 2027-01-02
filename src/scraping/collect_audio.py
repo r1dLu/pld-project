@@ -1,13 +1,3 @@
-"""Step 1d: save the audio clips we chose.
-
-Reads data/audio_clips.txt (video link, start time, end time), downloads the
-sound of each video, cuts out the part we want and saves it as
-data/audio/track_01.mp3, track_02.mp3 and so on (16 kHz, one channel).
-
-Run from the project folder:
-    python src/scraping/collect_audio.py
-"""
-
 import logging
 import subprocess
 import sys
@@ -25,13 +15,12 @@ from find_videos import read_lines
 CLIPS_FILE = Path("data/audio_clips.txt")
 AUDIO_FOLDER = Path("data/audio")
 LIST_FILE = Path("data/audio_tracks.csv")
-SHORTEST, LONGEST = 30, 300  # seconds, from the project brief
+SHORTEST, LONGEST = 30, 300
 
 log = logging.getLogger("collect_audio")
 
 
 def to_seconds(time: str) -> int:
-    """Turn '1:30' into 90."""
     minutes, seconds = time.split(":")
     if int(seconds) > 59:
         raise ValueError(time)
@@ -40,8 +29,6 @@ def to_seconds(time: str) -> int:
 
 @dataclass
 class Clip:
-    """One audio clip: which video it comes from and which part we want."""
-
     track_id: str
     url: str
     start_s: int
@@ -49,12 +36,10 @@ class Clip:
 
     @property
     def duration_s(self) -> int:
-        """Length of the clip in seconds."""
         return self.end_s - self.start_s
 
     @classmethod
     def from_line(cls, number: int, line: str) -> "Clip":
-        """Read a clip from one line of data/audio_clips.txt."""
         try:
             url, start, end = line.split()
             clip = cls(f"track_{number:02d}", url, to_seconds(start), to_seconds(end))
@@ -68,14 +53,11 @@ class Clip:
 
 
 class AudioCollector:
-    """Downloads the sound of YouTube videos and cuts out clips."""
-
     def __init__(self, folder: Path) -> None:
         self.folder = folder
         self.folder.mkdir(parents=True, exist_ok=True)
 
     def collect(self, clip: Clip) -> Path:
-        """Download one clip and return where it was saved."""
         with tempfile.TemporaryDirectory() as temporary:
             options = {
                 "format": "bestaudio/best",
@@ -89,19 +71,17 @@ class AudioCollector:
             return self.cut(sound, clip)
 
     def cut(self, sound: Path, clip: Clip) -> Path:
-        """Keep only the chosen part, as 16 kHz mono, which Whisper expects."""
         target = self.folder / f"{clip.track_id}.mp3"
         command = [
             imageio_ffmpeg.get_ffmpeg_exe(), "-y", "-loglevel", "error",
             "-ss", str(clip.start_s), "-t", str(clip.duration_s), "-i", str(sound),
             "-vn", "-ac", "1", "-ar", "16000", "-b:a", "64k", str(target),
-        ]  # fmt: skip
+        ]
         subprocess.run(command, check=True)
         return target
 
 
 def main() -> None:
-    """Read the list of clips, save each one and write a summary table."""
     logging.basicConfig(level=logging.INFO, format="%(levelname)s: %(message)s")
     try:
         lines = read_lines(CLIPS_FILE)

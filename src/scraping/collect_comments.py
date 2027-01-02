@@ -1,12 +1,3 @@
-"""Step 1b: collect YouTube comments with Apify.
-
-Reads the video links in data/videos.txt, asks Apify for their comments,
-hides the usernames and saves everything in data/comments_raw.csv.
-
-Run from the project folder:
-    python src/scraping/collect_comments.py
-"""
-
 import argparse
 import logging
 import os
@@ -19,7 +10,7 @@ import pandas as pd
 from apify_client import ApifyClient
 from dotenv import load_dotenv
 
-ACTOR_ID = "lergassy/youtube-comments-scraper"  # the Apify tool we use
+ACTOR_ID = "lergassy/youtube-comments-scraper"
 VIDEOS_FILE = Path("data/videos.txt")
 RAW_FILE = Path("data/comments_raw.csv")
 COLUMNS = ["comment_id", "post_id", "user", "date", "likes", "text"]
@@ -31,7 +22,6 @@ log = logging.getLogger("collect_comments")
 
 
 def read_video_links(path: Path) -> list[str]:
-    """Return the video links in the file, without blank lines, notes or repeats."""
     lines = [line.strip() for line in path.read_text(encoding="utf-8-sig").splitlines()]
     links = [line for line in lines if line and not line.startswith("#")]
     for link in links:
@@ -43,14 +33,11 @@ def read_video_links(path: Path) -> list[str]:
 
 
 class CommentScraper:
-    """Collects YouTube comments through Apify and hides the usernames."""
-
     def __init__(self, client: ApifyClient, max_cost_usd: float = 1.0) -> None:
         self.client = client
         self.max_cost_usd = max_cost_usd
 
     def collect(self, links: list[str], per_video: int) -> pd.DataFrame:
-        """Ask Apify for the comments and return them as a clean table."""
         run = self.client.actor(ACTOR_ID).call(
             run_input={
                 "videoUrls": links,
@@ -69,7 +56,6 @@ class CommentScraper:
 
     @staticmethod
     def to_table(rows: list[dict]) -> pd.DataFrame:
-        """Keep only the columns we need and replace usernames with user_001, user_002..."""
         aliases: dict[str, str] = {}
         comments = []
         for row in rows:
@@ -93,7 +79,6 @@ class CommentScraper:
 
 
 def main() -> None:
-    """Read the settings, collect the comments and save them."""
     parser = argparse.ArgumentParser(description="Collect YouTube comments with Apify.")
     parser.add_argument("--per-video", type=int, default=100, help="comments per video")
     parser.add_argument("--max-cost", type=float, default=1.0, help="spending limit in USD")

@@ -1,15 +1,3 @@
-"""Pipeline B, images: ask Gemini for three objects in every picture.
-
-Reads the pictures in data/images/ and saves outputs/llm_image_objects.json,
-in the same form as the YOLO results, so that the two can be compared.
-
-To test it, use other pictures:
-    python src/llm/run_images.py --images data/test_images --output outputs_test
-
-Run from the project folder:
-    python src/llm/run_images.py
-"""
-
 import argparse
 import json
 import logging
@@ -25,7 +13,7 @@ from objects import DetectedObject, make_class
 
 PROMPT_FILE = Path("prompts/image_prompt.txt")
 OBJECTS_PER_IMAGE = 3
-RETRIES = 5  # how many times we ask again after a bad answer
+RETRIES = 5
 COLORS = {"red", "orange", "yellow", "green", "blue", "purple", "pink", "brown", "black", "white", "gray"}
 SIZES = {"small", "medium", "large"}
 POSITIONS = {"left", "center", "right"}
@@ -34,7 +22,6 @@ log = logging.getLogger("run_images")
 
 
 def check(answer: dict) -> None:
-    """Raise an error if the answer does not follow the rules in the prompt."""
     objects = answer["objects"]
     if len(objects) != OBJECTS_PER_IMAGE:
         raise ValueError(f"Expected {OBJECTS_PER_IMAGE} objects, got {len(objects)}.")
@@ -46,10 +33,6 @@ def check(answer: dict) -> None:
 
 
 def to_objects(answer: dict) -> list[DetectedObject]:
-    """Turn the answer into the same Python classes as YOLO.
-
-    Gemini gives no confidence and no box, so these two stay empty.
-    """
     return [
         make_class(item["label"])(
             label=item["label"],
@@ -64,14 +47,13 @@ def to_objects(answer: dict) -> list[DetectedObject]:
 
 
 def main() -> None:
-    """Send every picture to Gemini and save the answers."""
     parser = argparse.ArgumentParser(description="Find three objects in every picture with Gemini.")
     parser.add_argument("--images", type=Path, default=Path("data/images"))
     parser.add_argument("--output", type=Path, default=Path("outputs"))
     args = parser.parse_args()
     logging.basicConfig(level=logging.INFO, format="%(levelname)s: %(message)s")
     logging.getLogger("httpx").setLevel(logging.WARNING)
-    client.LOG_FILE = args.output / "llm_log.jsonl"  # keeps the tests out of the real log
+    client.LOG_FILE = args.output / "llm_log.jsonl"
 
     files = sorted(args.images.glob("*.jpg"))
     if not files:
@@ -84,7 +66,7 @@ def main() -> None:
         start = time.perf_counter()
         try:
             objects = to_objects(llm.ask(prompt, files=[file], check=check))
-        except Exception as error:  # one bad answer must not stop the other pictures
+        except Exception as error:
             log.warning("%s: no valid answer (%s)", file.name, error)
             objects = []
         seconds = round(time.perf_counter() - start, 3)

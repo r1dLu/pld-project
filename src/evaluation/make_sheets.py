@@ -1,13 +1,3 @@
-"""Step 2: make the sheets that we fill in by hand (the gold set).
-
-Chooses 150 comments at random and writes the same ones, in the same order,
-in one sheet for Rida and one for Lynn. Also makes a sheet for the objects in
-the 10 images. The files are saved in data/gold/.
-
-Run from the project folder:
-    python src/evaluation/make_sheets.py
-"""
-
 import logging
 import sys
 from pathlib import Path
@@ -22,7 +12,7 @@ COMMENTS_FILE = Path("data/comments.csv")
 IMAGES_FOLDER = Path("data/images")
 GOLD_FOLDER = Path("data/gold")
 
-SEED = 42  # the same seed always chooses the same comments
+SEED = 42
 NUMBER_OF_COMMENTS = 150
 ROWS_PER_IMAGE = 12
 
@@ -31,7 +21,6 @@ COLORS = ["red", "orange", "yellow", "green", "blue", "purple", "pink", "brown",
 SIZES = ["small", "medium", "large"]
 POSITIONS = ["left", "center", "right"]
 
-# The 80 objects that YOLO knows
 OBJECTS = """person, bicycle, car, motorcycle, airplane, bus, train, truck, boat, traffic light,
 fire hydrant, stop sign, parking meter, bench, bird, cat, dog, horse, sheep, cow, elephant, bear,
 zebra, giraffe, backpack, umbrella, handbag, tie, suitcase, frisbee, skis, snowboard, sports ball,
@@ -61,15 +50,12 @@ log = logging.getLogger("make_sheets")
 
 
 class SheetMaker:
-    """Makes Excel sheets with instructions, an example and lists to choose from."""
-
     def __init__(self, columns: dict[str, int], to_fill: list[str], right_to_left: list[str]) -> None:
-        self.columns = columns  # name of each column and its width
+        self.columns = columns
         self.to_fill = to_fill
         self.right_to_left = right_to_left
 
     def save(self, path: Path, rows: list[list], help_lines: list[str], example: list, lists: dict) -> None:
-        """Write the rows in a 'Labels' sheet and the instructions in a 'How to' sheet."""
         book = Workbook()
         labels, how_to = book.active, book.create_sheet("How to")
         labels.title = "Labels"
@@ -85,7 +71,6 @@ class SheetMaker:
         for column, choices in lists.items():
             position = names.index(column) + 1
             letter = labels.cell(1, position).column_letter
-            # The choices are kept on their own sheet, because Excel limits the length of a list
             choice_sheet = book.create_sheet(f"{column} list")
             for number, choice in enumerate(choices, start=1):
                 choice_sheet.cell(number, 1, choice)
@@ -98,7 +83,6 @@ class SheetMaker:
         log.info("Saved %s", path)
 
     def _write_table(self, sheet: Worksheet, top: int, rows: list[list]) -> None:
-        """Write the column names and the rows, starting at the row 'top'."""
         for column, (name, width) in enumerate(self.columns.items(), start=1):
             head = sheet.cell(top, column, name)
             head.font = Font(name="Arial", size=11, bold=True, color="FFFFFF")
@@ -107,19 +91,18 @@ class SheetMaker:
             for number, row in enumerate(rows, start=1):
                 cell = sheet.cell(top + number, column, row[column - 1])
                 if isinstance(row[column - 1], str):
-                    cell.data_type = "s"  # never read a comment as a formula
+                    cell.data_type = "s"
                 cell.font = Font(name="Arial", size=11)
                 arabic = name in self.right_to_left
                 cell.alignment = Alignment(
                     wrap_text=True, vertical="top",
                     horizontal="right" if arabic else "left", readingOrder=2 if arabic else 1,
-                )  # fmt: skip
+                )
                 if name in self.to_fill:
                     cell.fill = PatternFill("solid", fgColor="FFF9DB")
 
 
 def make_comment_sheets() -> None:
-    """Choose the comments and save the two identical sheets."""
     comments = pd.read_csv(COMMENTS_FILE, encoding="utf-8-sig", keep_default_na=False, dtype=str)
     chosen = comments.sample(NUMBER_OF_COMMENTS, random_state=SEED)
     pairs = zip(chosen["comment_id"], chosen["text"])
@@ -135,7 +118,6 @@ def make_comment_sheets() -> None:
 
 
 def make_image_sheet() -> None:
-    """Save a sheet with empty rows for the objects in each image."""
     images = sorted(IMAGES_FOLDER.glob("*.jpg"))
     rows = [[image.name, "", "", "", ""] for image in images for _ in range(ROWS_PER_IMAGE)]
     maker = SheetMaker(
@@ -148,7 +130,6 @@ def make_image_sheet() -> None:
 
 
 def main() -> None:
-    """Make every sheet, unless they exist already."""
     logging.basicConfig(level=logging.INFO, format="%(levelname)s: %(message)s")
     GOLD_FOLDER.mkdir(parents=True, exist_ok=True)
     existing = sorted(path.name for path in GOLD_FOLDER.glob("*.xlsx"))

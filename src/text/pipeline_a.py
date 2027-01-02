@@ -1,8 +1,3 @@
-"""Pipeline A: sentiment and names for every clean comment (run from the project folder).
-
-Test on made-up comments:               python src/text/pipeline_a.py --test
-Run only after the gold set is locked:  python src/text/pipeline_a.py
-"""
 import csv
 import json
 import sys
@@ -10,18 +5,18 @@ from collections import Counter
 from pathlib import Path
 
 import matplotlib
-matplotlib.use("Agg")  # save the chart to a file, no window
+matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import torch
 from huggingface_hub import hf_hub_download
 from transformers import (AutoConfig, AutoModelForSequenceClassification,
                           AutoModelForTokenClassification, AutoTokenizer, pipeline)
 
-SENTIMENT_MODEL = "CAMeL-Lab/bert-base-arabic-camelbert-da-sentiment"  # dialect Arabic
+SENTIMENT_MODEL = "CAMeL-Lab/bert-base-arabic-camelbert-da-sentiment"
 NER_MODEL = "CAMeL-Lab/bert-base-arabic-camelbert-mix-ner"
 INPUT = Path("data/comments.csv")
 OUT = Path("outputs")
-CONVERTED = Path.home() / ".cache" / "pld_models"  # not uploaded to GitHub
+CONVERTED = Path.home() / ".cache" / "pld_models"
 MADE_UP = [
     {"comment_id": "test1", "text": "لبنان حلو كتير"},
     {"comment_id": "test2", "text": "الوضع بالمطار سيء جدا"},
@@ -36,10 +31,6 @@ MODEL_CLASSES = {
 
 
 def load(task, name, **options):
-    # These models are saved in PyTorch's old file format, which new versions
-    # refuse to open by default. So we convert each one once to the new format,
-    # outside the project folder. weights_only=False can run code hidden in a
-    # file, so use it only for a trusted source (here: CAMeL Lab).
     folder = CONVERTED / name.split("/")[-1]
     if not (folder / "pytorch_model.bin").exists():
         path = hf_hub_download(name, "pytorch_model.bin")
@@ -47,13 +38,11 @@ def load(task, name, **options):
         AutoConfig.from_pretrained(name).save_pretrained(folder)
         torch.save(weights, folder / "pytorch_model.bin")
     model = MODEL_CLASSES[task].from_pretrained(folder)
-    # Both models read at most 512 tokens, so longer comments are cut.
     tokenizer = AutoTokenizer.from_pretrained(name, model_max_length=512)
     return pipeline(task, model=model, tokenizer=tokenizer, **options)
 
 
 def clean_entities(found):
-    """Rename PERS to PER and drop MISC and anything else."""
     result = []
     for item in found:
         kind = item["entity_group"].replace("PERS", "PER")
@@ -64,7 +53,7 @@ def clean_entities(found):
 
 def main():
     out = OUT
-    if "--test" in sys.argv:  # made-up comments, saved in a separate folder
+    if "--test" in sys.argv:
         comments, out = MADE_UP, OUT / "test"
     else:
         with INPUT.open(encoding="utf-8-sig", newline="") as f:

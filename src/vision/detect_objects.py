@@ -1,18 +1,3 @@
-"""Pipeline A, images: find three objects in every picture with YOLO.
-
-Reads the pictures in data/images/ and saves:
-    outputs/image_objects.json   the three objects of each picture
-    outputs/image_run.json       the model version, settings and time
-    outputs/annotated/           the pictures with the boxes drawn on them
-
-Do not run it on data/images/ before the gold set is locked. To test it, use
-other pictures:
-    python src/vision/detect_objects.py --images data/test_images --output outputs_test
-
-Run from the project folder:
-    python src/vision/detect_objects.py
-"""
-
 import argparse
 import json
 import logging
@@ -28,24 +13,20 @@ from objects import DetectedObject, get_color, get_position, get_size, make_clas
 
 MODEL_FILE = "models/yolo26m.pt"
 OBJECTS_PER_IMAGE = 3
-MIN_CONFIDENCE = 0.25  # ignore boxes that YOLO is less sure about
+MIN_CONFIDENCE = 0.25
 PICTURE_TYPES = {".jpg", ".jpeg", ".png"}
 
 log = logging.getLogger("detect_objects")
 
 
 class ObjectDetector:
-    """Runs YOLO on pictures and turns its answers into our Python classes."""
-
     def __init__(self, model_file: str) -> None:
         self.model_file = model_file
         Path(model_file).parent.mkdir(parents=True, exist_ok=True)
-        self.model = YOLO(model_file)  # downloaded the first time
-        # The first picture is always slower, so we use an empty one to warm up.
+        self.model = YOLO(model_file)
         self.model.predict(Image.new("RGB", (640, 640)), verbose=False)
 
     def detect(self, picture: Image.Image) -> list[DetectedObject]:
-        """Return the three objects that YOLO is most sure about."""
         result = self.model.predict(picture, conf=MIN_CONFIDENCE, verbose=False)[0]
         found = []
         for box in result.boxes:
@@ -66,7 +47,6 @@ class ObjectDetector:
 
 
 def draw(picture: Image.Image, objects: list[DetectedObject], target: Path) -> None:
-    """Save a copy of the picture with a box and a name for each object."""
     copy = picture.copy()
     pen = ImageDraw.Draw(copy)
     line = max(2, picture.width // 300)
@@ -82,7 +62,6 @@ def draw(picture: Image.Image, objects: list[DetectedObject], target: Path) -> N
 
 
 def main() -> None:
-    """Run YOLO on every picture in the folder and save the results."""
     parser = argparse.ArgumentParser(description="Find three objects in every picture.")
     parser.add_argument("--images", type=Path, default=Path("data/images"))
     parser.add_argument("--output", type=Path, default=Path("outputs"))
